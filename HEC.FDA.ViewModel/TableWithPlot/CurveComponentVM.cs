@@ -5,6 +5,7 @@ using HEC.FDA.ViewModel.TableWithPlot.Data.Interfaces;
 using HEC.FDA.ViewModel.Utilities;
 using HEC.MVVMFramework.ViewModel.Implementations;
 using Statistics;
+using Statistics.Distributions;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -161,6 +162,23 @@ namespace HEC.FDA.ViewModel.TableWithPlot
                                 break;
                         }
                         break;
+                    case DistributionOptions.BOUNDED:
+                        switch (distType)
+                        {
+                            case IDistributionEnum.Deterministic:
+                                Options[0] = new DeterministicDataProvider(upd, _IsStrictMonotonic);
+                                SelectedItem = Options[0];
+                                break;
+                            case IDistributionEnum.Uniform:
+                                Options[1] = new UniformDataProvider(upd, _IsStrictMonotonic);
+                                SelectedItem = Options[1];
+                                break;
+                            case IDistributionEnum.Triangular:
+                                Options[2] = new TriangularDataProvider(upd, _IsStrictMonotonic);
+                                SelectedItem = Options[2];
+                                break;
+                        }
+                        break;
                     case DistributionOptions.DETERMINISTIC_ONLY:
                         if(distType == IDistributionEnum.Deterministic)
                         {
@@ -206,6 +224,11 @@ namespace HEC.FDA.ViewModel.TableWithPlot
                     Options.Add(new LogNormalDataProvider(_IsStrictMonotonic));
                 }
                  break;
+                case DistributionOptions.BOUNDED:
+                    Options.Add(new DeterministicDataProvider(_IsStrictMonotonic));
+                    Options.Add(new UniformDataProvider(_IsStrictMonotonic));
+                    Options.Add(new TriangularDataProvider(_IsStrictMonotonic));
+                    break;
                 case DistributionOptions.DETERMINISTIC_ONLY:
 if (_IsDepthPercentDamage)
                 {
@@ -221,6 +244,25 @@ if (_IsDepthPercentDamage)
             }
 
             SelectedItem = Options.First();
+        }
+
+        /// <summary>
+        /// Adds bounded uncertainty options to a deterministic curve with zero initial spread.
+        /// </summary>
+        public void EnableBoundedUncertainty()
+        {
+            if (_DistributionOptions != DistributionOptions.DETERMINISTIC_ONLY)
+            {
+                return;
+            }
+
+            UncertainPairedData curve = SelectedItemToPairedData();
+            double[] values = curve.Yvals.Select(y => y.InverseCDF(0.5)).ToArray();
+            Uniform[] uniform = values.Select(y => new Uniform(y, y)).ToArray();
+            Triangular[] triangular = values.Select(y => new Triangular(y, y, y)).ToArray();
+            Options.Add(new UniformDataProvider(new UncertainPairedData(curve.Xvals, uniform, curve.CurveMetaData), _IsStrictMonotonic));
+            Options.Add(new TriangularDataProvider(new UncertainPairedData(curve.Xvals, triangular, curve.CurveMetaData), _IsStrictMonotonic));
+            _DistributionOptions = DistributionOptions.BOUNDED;
         }
 
         public void SetMinMaxValues(double minY, double maxY)
