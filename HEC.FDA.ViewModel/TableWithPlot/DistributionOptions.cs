@@ -10,7 +10,6 @@ namespace HEC.FDA.ViewModel.TableWithPlot
     {
         DEFAULT,
         DETERMINISTIC_ONLY,
-        HISTOGRAM_ONLY,
-        BOUNDED
+        HISTOGRAM_ONLY
     }
 }

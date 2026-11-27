@@ -41,7 +41,7 @@ namespace HEC.FDA.ViewModel.GeoTech
         {
             IsDefaultCurveUsed = isDefault;
             Elevation = elevation;
-            CurveComponentVM.EnableBoundedUncertainty();
+            CurveComponentVM.EnableUncertainty();
             CurveComponentVM.SetMinMaxValues(0, 1);
 
             if (!isDefault)
@@ -58,7 +58,7 @@ namespace HEC.FDA.ViewModel.GeoTech
 
         public LateralStructureElement(XElement element, int id):base(element,  id)
         {
-            CurveComponentVM.EnableBoundedUncertainty();
+            CurveComponentVM.EnableUncertainty();
             CurveComponentVM.SetMinMaxValues(0, 1);
             IsDefaultCurveUsed = Convert.ToBoolean( element.Attribute(IS_DEFAULT).Value);
             Elevation = Convert.ToDouble( element.Attribute(ELEVATION).Value);
