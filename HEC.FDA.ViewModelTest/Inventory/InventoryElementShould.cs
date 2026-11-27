@@ -14,6 +14,15 @@ namespace HEC.FDA.ViewModelTest.Inventory;
 public class InventoryElementShould
 {
     [Fact]
+    public void PreserveUniformFirstFloorElevationUncertainty()
+    {
+        FirstFloorElevationUncertainty uncertainty = InventoryElement.CreateFirstFloorUncertainty(new Uniform(1, 2));
+
+        Assert.Equal(Statistics.IDistributionEnum.Uniform, uncertainty.DistributionType);
+        Assert.Equal(-0.25, uncertainty.Sample(0.25), 10);
+    }
+
+    [Fact]
     public void CreateModelOccTypesThatMatchVMOccTypes()
     {
         ValueUncertainty valueUncertainty = new(Statistics.IDistributionEnum.Triangular, 50, 100);

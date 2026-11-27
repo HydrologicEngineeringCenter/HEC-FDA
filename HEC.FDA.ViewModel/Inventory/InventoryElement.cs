@@ -205,7 +205,7 @@ namespace HEC.FDA.ViewModel.Inventory
                 case IDistributionEnum.Uniform:
                     double uniMin = ((Uniform)ordinate).Min;
                     double uniMax = ((Uniform)ordinate).Max;
-                    elevationUncertainty = new FirstFloorElevationUncertainty(IDistributionEnum.Triangular, uniMin, uniMax);
+                    elevationUncertainty = new FirstFloorElevationUncertainty(IDistributionEnum.Uniform, uniMin, uniMax);
                     break;
             }
 
