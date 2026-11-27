@@ -88,7 +88,7 @@ public static class RASHelper
     /// <summary>
     /// Replaces declared no-data values, float.MinValue, and non-finite values with Geospatial.Constants.NoDataF.
     /// </summary>
-    private static void OverwriteNoDataValues(ref float[] elevations, float noDataValue)
+    internal static void OverwriteNoDataValues(ref float[] elevations, float noDataValue)
     {
         for (int i = 0; i < elevations.Length; i++)
         {
