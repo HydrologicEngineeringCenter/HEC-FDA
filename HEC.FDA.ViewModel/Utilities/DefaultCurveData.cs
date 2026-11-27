@@ -137,9 +137,8 @@ namespace HEC.FDA.ViewModel.Utilities
         public static CurveComponentVM DefaultLeveeComputeComponent()
         {
             CurveComponentVM defaultCurve = new(StringConstants.SYSTEM_RESPONSE_CURVE, StringConstants.STAGE, 
-                StringConstants.FAILURE_FREQUENCY, distOptions:DistributionOptions.DETERMINISTIC_ONLY);
+                StringConstants.FAILURE_FREQUENCY, distOptions:DistributionOptions.DEFAULT);
             defaultCurve.SetPairedData(DefaultData.FailureDefaultCurve());
-            defaultCurve.EnableUncertainty();
             defaultCurve.SetMinMaxValues(0, 1);
             return defaultCurve;
         }

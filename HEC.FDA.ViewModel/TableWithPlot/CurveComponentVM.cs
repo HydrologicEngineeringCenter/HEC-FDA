@@ -223,24 +223,6 @@ if (_IsDepthPercentDamage)
             SelectedItem = Options.First();
         }
 
-        /// <summary>
-        /// Enables standard distribution choices while preserving the selected deterministic data.
-        /// </summary>
-        public void EnableUncertainty()
-        {
-            if (_DistributionOptions != DistributionOptions.DETERMINISTIC_ONLY)
-            {
-                return;
-            }
-
-            IDataProvider deterministic = SelectedItem;
-            _DistributionOptions = DistributionOptions.DEFAULT;
-            Options.Clear();
-            Initialize();
-            Options[0] = deterministic;
-            SelectedItem = deterministic;
-        }
-
         public void SetMinMaxValues(double minY, double maxY)
         {
             foreach (BaseDataProvider opt in Options)

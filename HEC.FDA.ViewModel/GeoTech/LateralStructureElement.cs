@@ -1,6 +1,7 @@
 ﻿using HEC.FDA.Model.paireddata;
 using HEC.FDA.ViewModel.Editors;
 using HEC.FDA.ViewModel.TableWithPlot;
+using HEC.FDA.ViewModel.TableWithPlot.Data;
 using HEC.FDA.ViewModel.Utilities;
 using Statistics;
 using Statistics.Distributions;
@@ -41,8 +42,6 @@ namespace HEC.FDA.ViewModel.GeoTech
         {
             IsDefaultCurveUsed = isDefault;
             Elevation = elevation;
-            CurveComponentVM.EnableUncertainty();
-            CurveComponentVM.SetMinMaxValues(0, 1);
 
             if (!isDefault)
             {
@@ -58,7 +57,17 @@ namespace HEC.FDA.ViewModel.GeoTech
 
         public LateralStructureElement(XElement element, int id):base(element,  id)
         {
-            CurveComponentVM.EnableUncertainty();
+            //We used to only allow deterministic. If this is one of those old saves, that's cool, but turn the options back on
+            //and just set the description and correct curve. 
+            if (CurveComponentVM.Options.Count == 1 && CurveComponentVM.SelectedItem is DeterministicDataProvider)
+            {
+                CurveComponentVM savedCurve = CurveComponentVM;
+                CurveComponentVM = new CurveComponentVM(savedCurve.Name, savedCurve.XLabel, savedCurve.YLabel, DistributionOptions.DEFAULT)
+                {
+                    Description = savedCurve.Description
+                };
+                CurveComponentVM.SetPairedData(savedCurve.SelectedItemToPairedData());
+            }
             CurveComponentVM.SetMinMaxValues(0, 1);
             IsDefaultCurveUsed = Convert.ToBoolean( element.Attribute(IS_DEFAULT).Value);
             Elevation = Convert.ToDouble( element.Attribute(ELEVATION).Value);
