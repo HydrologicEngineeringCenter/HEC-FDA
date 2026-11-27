@@ -74,21 +74,25 @@ public static class RASHelper
     public static float[] SamplePointsOnTiff(IVectorCollection<Geospatial.Vectors.Point> geospatialpts, string filePath)
     {
         GdalBandedRaster<float> resultsGrid = new(filePath);
+        if (!resultsGrid.NoDataValue.HasValue)
+        {
+            throw new InvalidDataException($"Raster has no usable no-data value: {filePath}");
+        }
         Memory<Geospatial.Vectors.Point> points = new([.. geospatialpts]);
         float[] elevationData = new float[points.Length];
-        resultsGrid.SamplePoints(points, 0, elevationData); //this writes float.MinValue for NoData.
-        OverwriteNoDataValues(ref elevationData);
+        resultsGrid.SamplePoints(points, 0, elevationData);
+        OverwriteNoDataValues(ref elevationData, resultsGrid.NoDataValue.Value);
         return elevationData;
     }
 
     /// <summary>
-    /// Checks for float.MinValue and replaces it with Geospatial.Constants.NoDataF
+    /// Replaces declared no-data values, float.MinValue, and non-finite values with Geospatial.Constants.NoDataF.
     /// </summary>
-    private static void OverwriteNoDataValues(ref float[] elevations)
+    private static void OverwriteNoDataValues(ref float[] elevations, float noDataValue)
     {
         for (int i = 0; i < elevations.Length; i++)
         {
-            if (elevations[i] == float.MinValue)
+            if (elevations[i] == noDataValue || elevations[i] == float.MinValue || !float.IsFinite(elevations[i]))
             {
                 elevations[i] = Geospatial.Constants.NoDataF;
             }
