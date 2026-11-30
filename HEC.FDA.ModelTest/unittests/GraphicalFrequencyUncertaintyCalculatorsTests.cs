@@ -20,7 +20,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() =>
-                GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+                GraphicalFrequencyCalculators.LessSimpleMethod(
                     exceedanceProbabilities, stagesOrFlows, true));
         }
 
@@ -33,7 +33,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() =>
-                GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+                GraphicalFrequencyCalculators.LessSimpleMethod(
                     exceedanceProbabilities, stagesOrFlows, true));
         }
 
@@ -46,7 +46,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             // Act & Assert
             var exception = Assert.Throws<ArgumentException>(() =>
-                GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+                GraphicalFrequencyCalculators.LessSimpleMethod(
                     exceedanceProbabilities, stagesOrFlows, true));
             Assert.Contains("same length", exception.Message);
         }
@@ -60,7 +60,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             // Act & Assert
             var exception = Assert.Throws<ArgumentException>(() =>
-                GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+                GraphicalFrequencyCalculators.LessSimpleMethod(
                     exceedanceProbabilities, stagesOrFlows, true));
             Assert.Contains("At least 2 data points", exception.Message);
         }
@@ -75,7 +75,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             // Act & Assert
             var exception = Assert.Throws<ArgumentException>(() =>
-                GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+                GraphicalFrequencyCalculators.LessSimpleMethod(
                     exceedanceProbabilities, stagesOrFlows, true, equivalentRecordLength: invalidERL));
             Assert.Contains("at least 1 year", exception.Message);
         }
@@ -90,7 +90,7 @@ namespace HEC.FDA.ModelTest.unittests
             double[] stagesOrFlows = { 10.0, 15.0, 20.0, 30.0 };
 
             // Act
-            (double[] expandedExceedenceProbs, ContinuousDistribution[] dists) = GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(
+            (double[] expandedExceedenceProbs, ContinuousDistribution[] dists) = GraphicalFrequencyCalculators.LessSimpleMethod(
                 exceedanceProbabilities, stagesOrFlows, usingStagesNotFlows);
 
             // Note: The result is expanded with required probabilities (extrapolation + filling)

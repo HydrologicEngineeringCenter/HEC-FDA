@@ -53,7 +53,7 @@ namespace HEC.FDA.Model.extensions
         {
             EquivalentRecordLength = equivalentRecordLength;
             UsingStagesNotFlows = usingStagesNotFlows;
-            (double[] exceedenceProbs, ContinuousDistribution[] stageOrLogFlowDists) = GraphicalFrequencyUncertaintyCalculators.LessSimpleMethod(userInputExceedanceProbabilities, stageOrUnloggedFlowValues, UsingStagesNotFlows, EquivalentRecordLength);
+            (double[] exceedenceProbs, ContinuousDistribution[] stageOrLogFlowDists) = GraphicalFrequencyCalculators.LessSimpleMethod(userInputExceedanceProbabilities, stageOrUnloggedFlowValues, UsingStagesNotFlows, EquivalentRecordLength);
 
             ExceedanceProbabilities = exceedenceProbs;
             StageOrLoggedFlowValues = stageOrLogFlowDists.Select((x) => x.InverseCDF(.5)).ToArray();

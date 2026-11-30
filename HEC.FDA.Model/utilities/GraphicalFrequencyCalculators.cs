@@ -9,10 +9,10 @@ using System.Linq;
 namespace HEC.FDA.Model.utilities
 {
     /// <summary>
-    /// Static utility class for computing uncertainty in graphical frequency relationships.
+    /// Calculates tail extensions and uncertainty for graphical frequency relationships.
     /// Implements methods from HEC-FDA Technical Reference Manual (CPD-72a).
     /// </summary>
-    public static class GraphicalFrequencyUncertaintyCalculators
+    public static class GraphicalFrequencyCalculators
     {
         /// <summary>
         /// Default lower exceedance probability threshold (e.g., 0.01 = 100-year event).
@@ -26,8 +26,8 @@ namespace HEC.FDA.Model.utilities
         /// </summary>
         private const double LESS_SIMPLE_RARE_EVENT_THRESHOLD = 0.99;
 
-        private const double LESS_SIMPLE_MAX_EXCEED_PROB = 0.9999;
-        private const double LESS_SIMPLE_MIN_EXCEED_PROB = 0.0001;
+        private const double MAX_EXCEEDANCE_PROBABILITY = 0.9999;
+        private const double MIN_EXCEEDANCE_PROBABILITY = 0.0001;
         private const double MAX_INTERVAL_FOR_EXTRAPOLATION = 0.0001;
 
         /// <summary>
@@ -123,34 +123,14 @@ namespace HEC.FDA.Model.utilities
         }
 
         /// <summary>
-        /// Converts flow values to log space for LogNormal distribution.
+        /// Adds missing tail endpoints to a curve with decreasing exceedance probabilities.
+        /// Values are stages or natural-log flows; returned values remain in the same space.
         /// </summary>
-        private static double[] LogFlows(double[] unloggedFlows)
-        {
-            double[] loggedFlows = new double[unloggedFlows.Length];
-            double minFlow = 0.01; // for log conversion not to fail
-            for (int i = 0; i < unloggedFlows.Length; i++)
-            {
-                if (unloggedFlows[i] < minFlow)
-                {
-                    loggedFlows[i] = Math.Log(minFlow);
-                }
-                else
-                {
-                    loggedFlows[i] = Math.Log(unloggedFlows[i]);
-                }
-            }
-            return loggedFlows;
-        }
-
-        /// <summary>
-        /// Extrapolates the frequency function to cover the range 0.9999 to 0.0001.
-        /// </summary>
-        private static PairedData ExtrapolateFrequencyFunction(double[] exceedanceProbabilities, double[] stageOrLoggedFlowValues)
+        public static PairedData ExtrapolateFrequencyFunction(double[] exceedanceProbabilities, double[] stageOrLoggedFlowValues)
         {
             double toleratedDifference = MAX_INTERVAL_FOR_EXTRAPOLATION;
-            double maximumExceedanceProbability = LESS_SIMPLE_MAX_EXCEED_PROB;
-            double minimumExceedanceProbability = LESS_SIMPLE_MIN_EXCEED_PROB;
+            double maximumExceedanceProbability = MAX_EXCEEDANCE_PROBABILITY;
+            double minimumExceedanceProbability = MIN_EXCEEDANCE_PROBABILITY;
 
             List<double> extrapolatedFlowOrStageValues = new();
             List<double> extrapolatedExceedanceProbabilities = new();
@@ -166,8 +146,6 @@ namespace HEC.FDA.Model.utilities
                 double smallestInputFlowOrStage = extrapolatedFlowOrStageValues[0];
                 extrapolatedExceedanceProbabilities.Insert(0, maximumExceedanceProbability);
 
-                // Note: This matches the original GraphicalDistribution logic exactly, including the
-                // independent first if statement and the second if-else chain
                 if (smallestInputFlowOrStage < 0)
                 {
                     extrapolatedFlowOrStageValues.Insert(0, 1.001 * smallestInputFlowOrStage);
@@ -205,6 +183,27 @@ namespace HEC.FDA.Model.utilities
             }
 
             return new PairedData(extrapolatedExceedanceProbabilities.ToArray(), extrapolatedFlowOrStageValues.ToArray());
+        }
+
+        /// <summary>
+        /// Converts flow values to log space for LogNormal distribution.
+        /// </summary>
+        private static double[] LogFlows(double[] unloggedFlows)
+        {
+            double[] loggedFlows = new double[unloggedFlows.Length];
+            double minFlow = 0.01; // for log conversion not to fail
+            for (int i = 0; i < unloggedFlows.Length; i++)
+            {
+                if (unloggedFlows[i] < minFlow)
+                {
+                    loggedFlows[i] = Math.Log(minFlow);
+                }
+                else
+                {
+                    loggedFlows[i] = Math.Log(unloggedFlows[i]);
+                }
+            }
+            return loggedFlows;
         }
 
         /// <summary>

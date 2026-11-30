@@ -19,4 +19,8 @@
 		<ProjectReference Include="..\HEC.FDA.Model\HEC.FDA.Model.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\GraphicalFrequencyRegressionData.json" LogicalName="GraphicalFrequencyRegressionData.json" />
+	</ItemGroup>
+
 </Project>
