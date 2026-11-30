@@ -7,6 +7,10 @@ using Statistics.Distributions;
 
 namespace Statistics.Histograms
 {
+    /// <summary>
+    /// Instances are not thread-safe. Do not read or modify a histogram while another
+    /// thread is updating it.
+    /// </summary>
     public class DynamicHistogram : IHistogram
     {
         #region Fields
@@ -209,12 +213,10 @@ namespace Statistics.Histograms
             return Math.Sqrt(HistogramVariance());
         }
         /// <summary>
-        /// The only argument that should be used in this function is the observation value
-        /// A hacky solution was used here so that Histogram and ThreadsafeInlineHIstogram match 
-        /// and the interface would work 
+        /// Adds an observation. Concurrent calls on the same histogram are not supported.
         /// </summary>
-        /// <param name="observation"></param>
-        /// <param name="index"></param>
+        /// <param name="observation">The value to add.</param>
+        /// <param name="index">Unused.</param>
         public void AddObservationToHistogram(double observation, Int64 index = 0) //TODO index is a hack
         {
             if (_HistogramShutDown)
@@ -314,6 +316,10 @@ namespace Statistics.Histograms
                 }
             }
         }
+        /// <summary>
+        /// Adds observations after parallel sample collection completes.
+        /// Concurrent updates to the same histogram are not supported.
+        /// </summary>
         public void AddObservationsToHistogram(double[] data)
         {
             bool sampleSizeIsBigEnough = SampleSize > 1000;

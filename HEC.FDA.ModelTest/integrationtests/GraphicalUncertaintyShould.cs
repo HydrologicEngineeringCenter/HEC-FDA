@@ -1,10 +1,10 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Statistics;
 using Statistics.Histograms;
 using Xunit;
 using System.Diagnostics;
-using System.Threading;
 using HEC.FDA.Model.paireddata;
 using HEC.FDA.Model.interfaces;
 using HEC.FDA.Model.compute;
@@ -46,7 +46,7 @@ namespace HEC.FDA.ModelTest.integrationtests
             double range = max - min;
             double quantityOfBins = (int)(1 + 3.3 * Math.Log10(convergenceCriteria.MaxIterations));
             double binWidth = (range / quantityOfBins);
-            DynamicHistogram graphicalThreadsafeInlineHistogram = new DynamicHistogram(binWidth, convergenceCriteria);
+            DynamicHistogram graphicalHistogram = new DynamicHistogram(binWidth, convergenceCriteria);
             int masterseed = 1234;
             long progressChunks = 1;
             long _completedIterations = 0;
@@ -65,31 +65,32 @@ namespace HEC.FDA.ModelTest.integrationtests
             double lowerQuantile = 0.025;
             double upperQuantile = 0.975;
 
-            while (!graphicalThreadsafeInlineHistogram.IsHistogramConverged(upperQuantile, lowerQuantile))
+            while (!graphicalHistogram.IsHistogramConverged(upperQuantile, lowerQuantile))
             {
+                double[] observations = new double[iterations];
                 Parallel.For(0, iterations, i =>
                 {
 
                     IProvideRandomNumbers threadlocalRandomProvider = new RandomProvider(seeds[i]);
                     IPairedData sampledFrequencyFunction = graphicalUncertainPairedData.SamplePairedData(threadlocalRandomProvider.NextRandom());
-                    double stageOrFlowRealization = sampledFrequencyFunction.f(nonExceedanceProbability);
-                    graphicalThreadsafeInlineHistogram.AddObservationToHistogram(stageOrFlowRealization, i);
-                    Interlocked.Increment(ref _completedIterations);
-
+                    observations[i] = sampledFrequencyFunction.f(nonExceedanceProbability);
                 });
-                if (!graphicalThreadsafeInlineHistogram.IsConverged)
+                graphicalHistogram.AddObservationsToHistogram(observations);
+                _completedIterations += iterations;
+                Assert.Equal(_completedIterations, graphicalHistogram.SampleSize);
+                Assert.Equal(_completedIterations, graphicalHistogram.BinCounts.Sum());
+                if (!graphicalHistogram.IsConverged)
                 {
-                    iterations = graphicalThreadsafeInlineHistogram.EstimateIterationsRemaining(.95, .05);
+                    iterations = graphicalHistogram.EstimateIterationsRemaining(.95, .05);
                     _ExpectedIterations = _completedIterations + iterations;
                     progressChunks = _ExpectedIterations / 100;
                 }
             }
-            graphicalThreadsafeInlineHistogram.ForceDeQueue();
             //double[] percentiles = new double[] { 0.05, 0.25, 0.75, 0.95 };
             double[] percentiles = new double[] { .0228, .1587, .8413, .9772 };
             for (int j = 0; j < expectedFlowsOrStages.Length; j++)
             {
-                double actualStageOrFlow = graphicalThreadsafeInlineHistogram.InverseCDF(percentiles[j]);
+                double actualStageOrFlow = graphicalHistogram.InverseCDF(percentiles[j]);
                 double expectedStageOrFlow = expectedFlowsOrStages[j];
                 double difference = actualStageOrFlow - expectedStageOrFlow;
                 double error = (actualStageOrFlow - expectedStageOrFlow) / expectedStageOrFlow;
