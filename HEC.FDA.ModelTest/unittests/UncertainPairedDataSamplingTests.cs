@@ -17,7 +17,7 @@ namespace HEC.FDA.ModelTest.unittests
         [InlineData(.975)]
         public void GraphicalSamplingUsesProbabilityDependentDirection(double probability)
         {
-            UncertainPairedData curve = FlatCurve(UncertainPairedDataSamplingMode.GraphicalFrequency);
+            UncertainPairedData curve = FlatCurve(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
             double[] expected = probability < .5
                 ? new[] { 0, double.Epsilon, 2 * double.Epsilon }
                 : new[] { -2 * double.Epsilon, -double.Epsilon, 0 };
@@ -31,7 +31,7 @@ namespace HEC.FDA.ModelTest.unittests
         [Fact]
         public void IterationSamplingUsesTheGeneratedProbabilityForCorrectionDirection()
         {
-            UncertainPairedData curve = FlatCurve(UncertainPairedDataSamplingMode.GraphicalFrequency);
+            UncertainPairedData curve = FlatCurve(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
             curve.GenerateRandomNumbers(1234, 32);
             Random expectedRandom = new(1234);
             bool sampledLower = false;
@@ -56,7 +56,7 @@ namespace HEC.FDA.ModelTest.unittests
                 new IDistribution[] { new Deterministic(3), new Deterministic(2), new Deterministic(1) },
                 new CurveMetaData("Default curve"));
 
-            Assert.Equal(UncertainPairedDataSamplingMode.Default, curve.SamplingMode);
+            Assert.Equal(UncertainPairedDataSamplingMode.BottomUpMonotonicity, curve.SamplingMode);
             foreach (double probability in new[] { .025, .5, .975 })
             {
                 Assert.Equal(new[] { 3.0, 3.0, 3.0 }, curve.SamplePairedData(probability).Yvals.ToArray());
@@ -67,8 +67,8 @@ namespace HEC.FDA.ModelTest.unittests
         }
 
         [Theory]
-        [InlineData(UncertainPairedDataSamplingMode.Default, 3, 3)]
-        [InlineData(UncertainPairedDataSamplingMode.GraphicalFrequency, 1, 1)]
+        [InlineData(UncertainPairedDataSamplingMode.BottomUpMonotonicity, 3, 3)]
+        [InlineData(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity, 1, 1)]
         public void DeterministicSamplingUsesTriangularModesAndSelectedCorrection(
             UncertainPairedDataSamplingMode samplingMode, double expectedFirst, double expectedLast)
         {

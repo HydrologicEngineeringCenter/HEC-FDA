@@ -29,7 +29,7 @@ namespace HEC.FDA.Model.paireddata
             // Complementing decreasing exceedance probabilities preserves the ordinate order.
             double[] nonExceedanceProbabilities = probabilities.Select(probability => 1 - probability).ToArray();
             return new UncertainPairedData(nonExceedanceProbabilities, distributions, curveMetaData,
-                UncertainPairedDataSamplingMode.GraphicalFrequency);
+                UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
         }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace HEC.FDA.Model.paireddata
             // Keep each distribution paired with its probability when changing probability convention.
             double[] nonExceedanceProbabilities = probabilities.Select(probability => 1 - probability).ToArray();
             return new UncertainPairedData(nonExceedanceProbabilities, extendedDistributions, curveMetaData,
-                UncertainPairedDataSamplingMode.GraphicalFrequency);
+                UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
         }
     }
 }

@@ -10,8 +10,8 @@ namespace HEC.FDA.ModelTest.unittests
     [Trait("RunsOn", "Remote")]
     public class ManualGraphicalFrequencyTests
     {
-        // Central values follow a straight line in normal probability space.
-        // These reference z scores are the standard normal quantiles at .0001 and .01.
+        // Expected centers follow a straight line in normal probability space, using the
+        // Normal.InverseCDF approximation used by graphical extrapolation for its z scores.
         [Theory]
         [InlineData("Normal", true)]
         [InlineData("LogNormal", true)]
@@ -49,7 +49,8 @@ namespace HEC.FDA.ModelTest.unittests
                 Assert.Equal(lowCenter, actual[0].InverseCDF(probability), 10);
             }
 
-            double zRatio = 3.7190164854556804 / 2.3263478740408408;
+            Normal standardNormal = new();
+            double zRatio = standardNormal.InverseCDF(.0001) / standardNormal.InverseCDF(.01);
             double highCenter = usingStagesNotFlows
                 ? 10 + 10 * zRatio
                 : Math.Exp(Math.Log(10) + (Math.Log(20) - Math.Log(10)) * zRatio);

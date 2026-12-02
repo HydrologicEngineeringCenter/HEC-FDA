@@ -50,7 +50,7 @@ namespace HEC.FDA.Model.paireddata
         public CurveMetaData CurveMetaData { get; }
         public double[] Xvals { get; }
         public IDistribution[] Yvals { get; }
-        public UncertainPairedDataSamplingMode SamplingMode { get; }
+        public UncertainPairedDataSamplingMode SamplingMode { get; } = UncertainPairedDataSamplingMode.BottomUpMonotonicity;
 
         public UncertainPairedData()
         {
@@ -59,7 +59,7 @@ namespace HEC.FDA.Model.paireddata
         }
 
         public UncertainPairedData(double[] xs, IDistribution[] ys, CurveMetaData metadata,
-            UncertainPairedDataSamplingMode samplingMode = UncertainPairedDataSamplingMode.Default)
+            UncertainPairedDataSamplingMode samplingMode = UncertainPairedDataSamplingMode.BottomUpMonotonicity)
         {
             Xvals = xs;
             Yvals = ys;
@@ -129,7 +129,7 @@ namespace HEC.FDA.Model.paireddata
         // Graphical lower curves preserve the low end; upper and deterministic curves preserve the high end.
         private void ApplySamplingMonotonicity(PairedData pairedData, double probability)
         {
-            if (SamplingMode == UncertainPairedDataSamplingMode.GraphicalFrequency)
+            if (SamplingMode == UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity)
             {
                 if (probability < .5)
                 {
@@ -227,6 +227,10 @@ namespace HEC.FDA.Model.paireddata
             {
                 return true;
             }
+            if (SamplingMode != incomingUncertainPairedData.SamplingMode)
+            {
+                return false;
+            }
             bool nameIsTheSame = Name.Equals(incomingUncertainPairedData.Name);
             if (!nameIsTheSame)
             {
@@ -256,6 +260,11 @@ namespace HEC.FDA.Model.paireddata
             }
             else
             {
+                // Omit the default mode to retain the ordinary curve's XML format.
+                if (SamplingMode != UncertainPairedDataSamplingMode.BottomUpMonotonicity)
+                {
+                    masterElement.SetAttributeValue("SamplingMode", SamplingMode);
+                }
                 masterElement.SetAttributeValue("Ordinate_Count", Xvals.Length);
                 XElement coordinatesElement = new("Coordinates");
                 for (int i = 0; i < Xvals.Length; i++)
@@ -283,6 +292,14 @@ namespace HEC.FDA.Model.paireddata
             }
             else
             {
+                // Files without a sampling mode use ordinary uncertain-paired-data sampling.
+                UncertainPairedDataSamplingMode samplingMode = UncertainPairedDataSamplingMode.BottomUpMonotonicity;
+                string storedSamplingMode = element.Attribute("SamplingMode")?.Value;
+                if (storedSamplingMode != null &&
+                    (!Enum.TryParse(storedSamplingMode, out samplingMode) || !Enum.IsDefined(samplingMode)))
+                {
+                    throw new FormatException($"Unknown uncertain paired data sampling mode: {storedSamplingMode}.");
+                }
                 int size = Convert.ToInt32(element.Attribute("Ordinate_Count").Value);
                 double[] xValues = new double[size];
                 IDistribution[] yValues = new IDistribution[size];
@@ -310,7 +327,7 @@ namespace HEC.FDA.Model.paireddata
                     }
                     i++;
                 }
-                return new UncertainPairedData(xValues, yValues, curveMetaData);
+                return new UncertainPairedData(xValues, yValues, curveMetaData, samplingMode);
             }
 
         }

@@ -26,7 +26,7 @@ namespace HEC.FDA.ModelTest.unittests
                 data.InputExceedanceProbabilities, data.InputValues, data.EquivalentRecordLength, metadata, data.UsingStagesNotFlows);
 
             Assert.Same(metadata, curve.CurveMetaData);
-            Assert.Equal(UncertainPairedDataSamplingMode.GraphicalFrequency, curve.SamplingMode);
+            Assert.Equal(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity, curve.SamplingMode);
             Assert.Equal(data.ExpectedOrdinates.Length, curve.Xvals.Length);
             Assert.Equal(data.ExpectedOrdinates.Length, curve.Yvals.Length);
             for (int i = 0; i < curve.Xvals.Length; i++)
@@ -74,6 +74,25 @@ namespace HEC.FDA.ModelTest.unittests
             AssertCapturedCurve(data, curve.SamplePairedData(-1, retrieveDeterministicRepresentation: true), 4);
         }
 
+        // Expected curves were captured from GraphicalUncertainPairedData at commit
+        // ee17afb7bdbb8c032bd2d374f0aad56b0e6aed52. XML round trips must preserve these answers exactly.
+        [Theory]
+        [MemberData(nameof(GraphicalFrequencyExtractionRegressionTests.Cases), MemberType = typeof(GraphicalFrequencyExtractionRegressionTests))]
+        public void LessSimpleFactoryXmlRoundTripMatchesCapturedCurves(string caseName)
+        {
+            var data = ReadCase(caseName);
+            UncertainPairedData original = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(
+                data.InputExceedanceProbabilities, data.InputValues, data.EquivalentRecordLength,
+                new CurveMetaData(caseName), data.UsingStagesNotFlows);
+            UncertainPairedData restored = UncertainPairedData.ReadFromXML(original.WriteToXML());
+
+            Assert.Equal(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity, restored.SamplingMode);
+            AssertCapturedCurve(data, restored.SamplePairedData(.025), 3);
+            AssertCapturedCurve(data, restored.SamplePairedData(.5), 4);
+            AssertCapturedCurve(data, restored.SamplePairedData(.975), 5);
+            AssertCapturedCurve(data, restored.SamplePairedData(-1, retrieveDeterministicRepresentation: true), 4);
+        }
+
         // Both producers use the same seed; compare their iteration-based curves exactly.
         [Theory]
         [MemberData(nameof(GraphicalFrequencyExtractionRegressionTests.Cases), MemberType = typeof(GraphicalFrequencyExtractionRegressionTests))]
@@ -116,7 +135,7 @@ namespace HEC.FDA.ModelTest.unittests
 
             Assert.Same(metadata, curve.CurveMetaData);
             Assert.False(curve.IsNull);
-            Assert.Equal(UncertainPairedDataSamplingMode.GraphicalFrequency, curve.SamplingMode);
+            Assert.Equal(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity, curve.SamplingMode);
             Assert.Equal(new[] { 1 - .9999, .5, .9, .99, 1 - .0001 }, curve.Xvals);
             Assert.Equal(5, curve.Yvals.Length);
             Assert.Equal(new[] { .5, .1, .01 }, probabilities);
