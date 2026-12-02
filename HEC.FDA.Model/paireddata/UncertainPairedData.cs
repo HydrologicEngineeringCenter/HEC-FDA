@@ -50,6 +50,7 @@ namespace HEC.FDA.Model.paireddata
         public CurveMetaData CurveMetaData { get; }
         public double[] Xvals { get; }
         public IDistribution[] Yvals { get; }
+        public UncertainPairedDataSamplingMode SamplingMode { get; }
 
         public UncertainPairedData()
         {
@@ -57,11 +58,13 @@ namespace HEC.FDA.Model.paireddata
             AddRules();
         }
 
-        public UncertainPairedData(double[] xs, IDistribution[] ys, CurveMetaData metadata)
+        public UncertainPairedData(double[] xs, IDistribution[] ys, CurveMetaData metadata,
+            UncertainPairedDataSamplingMode samplingMode = UncertainPairedDataSamplingMode.Default)
         {
             Xvals = xs;
             Yvals = ys;
             CurveMetaData = metadata;
+            SamplingMode = samplingMode;
             AddRules();
         }
 
@@ -119,8 +122,28 @@ namespace HEC.FDA.Model.paireddata
                 y[i] = Yvals[i].InverseCDF(probability);
             }
             PairedData pairedData = new(Xvals, y, CurveMetaData);
-            pairedData.ForceWeakMonotonicityBottomUp();
+            ApplySamplingMonotonicity(pairedData, probability);
             return pairedData;
+        }
+
+        // Graphical lower curves preserve the low end; upper and deterministic curves preserve the high end.
+        private void ApplySamplingMonotonicity(PairedData pairedData, double probability)
+        {
+            if (SamplingMode == UncertainPairedDataSamplingMode.GraphicalFrequency)
+            {
+                if (probability < .5)
+                {
+                    pairedData.ForceStrictMonotonicityBottomUp();
+                }
+                else
+                {
+                    pairedData.ForceStrictMonotonicityTopDown();
+                }
+            }
+            else
+            {
+                pairedData.ForceWeakMonotonicityBottomUp();
+            }
         }
 
         /// <summary>
@@ -163,6 +186,8 @@ namespace HEC.FDA.Model.paireddata
         /// <exception cref="Exception"></exception>
         public PairedData SamplePairedData(long iterationNumber, bool retrieveDeterministicRepresentation)
         {
+            // Deterministic centers use the same correction direction as a median curve.
+            double probability = .5;
             double[] y = new double[Yvals.Length];
             if (retrieveDeterministicRepresentation)
             {
@@ -184,13 +209,14 @@ namespace HEC.FDA.Model.paireddata
                     throw new Exception("Iteration number cannot be less than 0 or greater than the size of the random number array");
 
                 }
+                probability = _RandomNumbers[iterationNumber];
                 for (int i = 0; i < Xvals.Length; i++)
                 {
-                    y[i] = Yvals[i].InverseCDF(_RandomNumbers[iterationNumber]);
+                    y[i] = Yvals[i].InverseCDF(probability);
                 }
             }
             PairedData pairedData = new(Xvals, y, CurveMetaData);//mutability leakage on xvals
-            pairedData.ForceWeakMonotonicityBottomUp();
+            ApplySamplingMonotonicity(pairedData, probability);
             return pairedData;
         }
 
