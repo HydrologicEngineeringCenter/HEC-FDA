@@ -344,7 +344,7 @@ namespace HEC.FDA.Model.compute
                 {
                     try
                     {
-                        long iterationsStart = i * iterationsPerComputeChunk;
+                        long iterationsStart = completedIterations;
                         Parallel.For(0, iterationsPerComputeChunk, chunkIteration =>
                         {
                             long computeIteration = iterationsStart + chunkIteration;
