@@ -123,6 +123,72 @@ namespace HEC.FDA.Model.utilities
         }
 
         /// <summary>
+        /// Adds tail endpoints to manually specified uncertainty without inserting intermediate points.
+        /// Probabilities must decrease and all distributions must use the same family.
+        /// Supplied distributions are retained by reference and are not modified.
+        /// </summary>
+        public static (double[], ContinuousDistribution[]) ManualUncertainty(
+            double[] exceedanceProbabilities,
+            ContinuousDistribution[] distributions,
+            bool usingStagesNotFlows)
+        {
+            // Require matching arrays with enough points to extrapolate the curve.
+            ArgumentNullException.ThrowIfNull(exceedanceProbabilities);
+            ArgumentNullException.ThrowIfNull(distributions);
+            if (exceedanceProbabilities.Length != distributions.Length || distributions.Length < 2)
+            {
+                throw new ArgumentException("At least two matching probabilities and distributions are required.");
+            }
+
+            // Check probability order and distribution family, then extract each central ordinate.
+            // Centers are normal means, lognormal medians, triangular modes, uniform midpoints, or fixed values.
+            double[] centralValues = new double[distributions.Length];
+            for (int i = 0; i < distributions.Length; i++)
+            {
+                double probability = exceedanceProbabilities[i];
+                if (!double.IsFinite(probability) || probability <= 0 || probability >= 1 ||
+                    (i > 0 && probability >= exceedanceProbabilities[i - 1]))
+                {
+                    throw new ArgumentException("Exceedance probabilities must decrease strictly between zero and one.", nameof(exceedanceProbabilities));
+                }
+                if (distributions[i] == null || distributions[i].GetType() != distributions[0].GetType())
+                {
+                    throw new ArgumentException("All ordinates must specify the same distribution family.", nameof(distributions));
+                }
+                centralValues[i] = ManualCentralValue(distributions[i]);
+                if (!double.IsFinite(centralValues[i]))
+                {
+                    throw new ArgumentException("Central values must be finite.", nameof(distributions));
+                }
+            }
+
+            // Extrapolate stages directly and flows in natural-log space, using the graphical tail rules.
+            double[] stageOrLoggedFlowValues = usingStagesNotFlows ? centralValues : LogFlows(centralValues);
+            PairedData extendedCurve = ExtrapolateFrequencyFunction(exceedanceProbabilities, stageOrLoggedFlowValues);
+
+            // Retain all supplied distributions, leaving a leading slot if a frequent endpoint was added.
+            ContinuousDistribution[] extendedDistributions = new ContinuousDistribution[extendedCurve.Xvals.Count];
+            int offset = extendedCurve.Xvals[0] == exceedanceProbabilities[0] ? 0 : 1;
+            Array.Copy(distributions, 0, extendedDistributions, offset, distributions.Length);
+
+            // Give the added frequent/low endpoint zero uncertainty within the supplied family.
+            // Convert logged flows back to flow units before constructing the distribution.
+            if (offset == 1)
+            {
+                double centralValue = usingStagesNotFlows ? extendedCurve.Yvals[0] : Math.Exp(extendedCurve.Yvals[0]);
+                extendedDistributions[0] = ManualEndpointDistribution(distributions[0], centralValue, zeroUncertainty: true);
+            }
+            // Shift the last supplied distribution to the added rare/high center, preserving its native spread.
+            if (extendedCurve.Xvals[^1] != exceedanceProbabilities[^1])
+            {
+                double centralValue = usingStagesNotFlows ? extendedCurve.Yvals[^1] : Math.Exp(extendedCurve.Yvals[^1]);
+                extendedDistributions[^1] = ManualEndpointDistribution(distributions[^1], centralValue, zeroUncertainty: false);
+            }
+            // Return decreasing exceedance probabilities paired with their ordinate distributions.
+            return (extendedCurve.Xvals.ToArray(), extendedDistributions);
+        }
+
+        /// <summary>
         /// Adds missing tail endpoints to a curve with decreasing exceedance probabilities.
         /// Values are stages or natural-log flows; returned values remain in the same space.
         /// </summary>
@@ -183,6 +249,51 @@ namespace HEC.FDA.Model.utilities
             }
 
             return new PairedData(extrapolatedExceedanceProbabilities.ToArray(), extrapolatedFlowOrStageValues.ToArray());
+        }
+
+        /// <summary>
+        /// Uses the triangular mode, lognormal median, or symmetric distribution center.
+        /// </summary>
+        private static double ManualCentralValue(ContinuousDistribution distribution)
+        {
+            return distribution switch
+            {
+                Normal normal => normal.Mean,
+                LogNormal logNormal => Math.Exp(logNormal.Mean),
+                Triangular triangular => triangular.MostLikely,
+                Uniform uniform => uniform.Min / 2 + uniform.Max / 2,
+                Deterministic deterministic => deterministic.Value,
+                _ => throw new NotSupportedException($"Manual graphical uncertainty does not support {distribution.GetType().Name}.")
+            };
+        }
+
+        /// <summary>
+        /// Moves the center, retaining native uncertainty parameters or collapsing them to zero.
+        /// </summary>
+        private static ContinuousDistribution ManualEndpointDistribution(
+            ContinuousDistribution source, double centralValue, bool zeroUncertainty)
+        {
+            if (!double.IsFinite(centralValue) || (source is LogNormal && centralValue <= 0))
+            {
+                throw new ArgumentException("The extrapolated center must be finite and positive for a lognormal distribution.");
+            }
+            double spreadFactor = zeroUncertainty ? 0 : 1;
+            ContinuousDistribution endpoint = source switch
+            {
+                Normal normal => new Normal(centralValue, spreadFactor * normal.StandardDeviation),
+                LogNormal logNormal => new LogNormal(Math.Log(centralValue), spreadFactor * logNormal.StandardDeviation),
+                Triangular triangular => new Triangular(
+                    centralValue + spreadFactor * (triangular.Min - triangular.MostLikely),
+                    centralValue,
+                    centralValue + spreadFactor * (triangular.Max - triangular.MostLikely)),
+                Uniform uniform => new Uniform(
+                    centralValue - spreadFactor * (uniform.Max / 2 - uniform.Min / 2),
+                    centralValue + spreadFactor * (uniform.Max / 2 - uniform.Min / 2)),
+                Deterministic => new Deterministic(centralValue),
+                _ => throw new NotSupportedException($"Manual graphical uncertainty does not support {source.GetType().Name}.")
+            };
+            endpoint.SampleSize = source.SampleSize;
+            return endpoint;
         }
 
         /// <summary>
