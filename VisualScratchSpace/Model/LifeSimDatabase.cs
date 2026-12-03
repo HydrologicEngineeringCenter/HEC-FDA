@@ -62,7 +62,7 @@ namespace VisualScratchSpace.Model
                     simulations.Add(simulation);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // debugging
             }

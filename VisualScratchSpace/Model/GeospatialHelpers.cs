@@ -52,7 +52,7 @@ public class GeospatialHelpers
         var rasGeometry = rasResult.Geometry;
         var rasWSMap = new RASResultsMap(rasResult, MapTypes.Elevation);
         RASGeometryMapPoints mapPixels = rasGeometry.MapPixels(pts);
-        float[] WSE = null;
+        float[] WSE = new float[pts.Count];
         int profileIndex = RASResultsMap.MaxProfileIndex;
 
         float[] mockTerrainElevs = new float[pts.Count];

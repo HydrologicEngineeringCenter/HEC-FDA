@@ -7,7 +7,7 @@ public partial class CheckableItem : ObservableObject
     /// The name of the item displayed in the UI
     /// </summary>
     [ObservableProperty]
-    private string _name;
+    private string _name = string.Empty;
 
     [ObservableProperty]
     private bool _isChecked = true;
@@ -16,5 +16,5 @@ public partial class CheckableItem : ObservableObject
     /// The actual value of the checkable item which is included in a table name
     /// </summary>
     [ObservableProperty]
-    private string _value;
+    private string _value = string.Empty;
 }
