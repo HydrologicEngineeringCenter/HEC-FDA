@@ -77,10 +77,10 @@ namespace HEC.FDA.Model.compute
         internal ImpactAreaScenarioSimulation(int impactAreaID)
         {
             _FrequencyDischarge = null;
-            _FrequencyDischargeGraphical = new GraphicalUncertainPairedData(); //can we have both of these?
+            _FrequencyDischargeGraphical = new GraphicalUncertainPairedData(usingStagesNotFlows: false);
             _UnregulatedRegulated = new UncertainPairedData();//defaults to null
             _DischargeStage = new UncertainPairedData(); //defaults to null
-            _FrequencyStage = new GraphicalUncertainPairedData();//defaults to null
+            _FrequencyStage = new GraphicalUncertainPairedData(usingStagesNotFlows: true);
             _ChannelStageFloodplainStage = new UncertainPairedData();//defaults to null
             _SystemResponseFunction = new UncertainPairedData(); //defaults to null
             _FailureStageDamageFunctions = new List<UncertainPairedData>();//defaults to empty
@@ -800,9 +800,9 @@ namespace HEC.FDA.Model.compute
                 _Simulation.AddSinglePropertyRule("flow frequency", new Rule(() => { _Simulation._FrequencyDischarge.Validate(); return !_Simulation._FrequencyDischarge.HasErrors; }, string.Join(Environment.NewLine, _Simulation._FrequencyDischarge.GetErrors())));
                 return new SimulationBuilder(_Simulation);
             }
-            public SimulationBuilder WithFlowFrequency(GraphicalUncertainPairedData graphicalUncertainPairedData)
+            public SimulationBuilder WithFlowFrequency(GraphicalUncertainPairedData frequency)
             {
-                _Simulation._FrequencyDischargeGraphical = graphicalUncertainPairedData;
+                _Simulation._FrequencyDischargeGraphical = frequency;
                 return new SimulationBuilder(_Simulation);
             }
             public SimulationBuilder WithInflowOutflow(UncertainPairedData uncertainPairedData)
@@ -821,9 +821,9 @@ namespace HEC.FDA.Model.compute
                 _Simulation.AddSinglePropertyRule("stage range", new Rule(() => (stageMax - stageMin) < 1000, "The range of stages must be less than 1000. Ranges larger than this will cause memory problems", ErrorLevel.Fatal));
                 return new SimulationBuilder(_Simulation);
             }
-            public SimulationBuilder WithFrequencyStage(GraphicalUncertainPairedData graphicalUncertainPairedData)
+            public SimulationBuilder WithFrequencyStage(GraphicalUncertainPairedData frequency)
             {
-                _Simulation._FrequencyStage = graphicalUncertainPairedData;
+                _Simulation._FrequencyStage = frequency;
                 _Simulation.AddSinglePropertyRule("frequency_stage", new Rule(() => { _Simulation._FrequencyStage.Validate(); return !_Simulation._FrequencyStage.HasErrors; }, $"Frequency-Stage has errors  for the impact area with ID {_Simulation._ImpactAreaID}."));
                 return new SimulationBuilder(_Simulation);
             }

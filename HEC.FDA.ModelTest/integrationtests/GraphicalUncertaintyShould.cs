@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GraphicalUncertainPairedData = HEC.FDA.ModelTest.Helpers.LegacyGraphicalUncertainPairedData;
+using System;
 using System.Threading.Tasks;
 using Statistics;
 using Statistics.Histograms;

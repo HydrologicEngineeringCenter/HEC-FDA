@@ -163,7 +163,7 @@ namespace HEC.FDA.Model.stageDamage
             }
             else if (_GraphicalFrequency != null)
             {
-                if (_GraphicalFrequency.GraphicalDistributionWithLessSimple.UsingStagesNotFlows)
+                if (_GraphicalFrequency.UsingStagesNotFlows)
                 {
                     PairedData minStages = _GraphicalFrequency.SamplePairedData(MIN_PROBABILITY);
                     _MinStageForArea = minStages.Yvals[0];
@@ -208,7 +208,7 @@ namespace HEC.FDA.Model.stageDamage
             }
         }
         /// <summary>
-        /// This method grabs the input summary relationships and generates the median stage frequency function 
+        /// This method grabs the input summary relationships and generates the central stage frequency function
         /// The frequencies in the function are used to align the aggregation stages to the stages at the structures 
         /// </summary>
         private PairedData IdentifyCentralStageFrequencyAtIndexLocation()
@@ -230,9 +230,9 @@ namespace HEC.FDA.Model.stageDamage
             }
             else if (_GraphicalFrequency != null)
             {
-                if (_GraphicalFrequency.GraphicalDistributionWithLessSimple.UsingStagesNotFlows)
+                if (_GraphicalFrequency.UsingStagesNotFlows)
                 {
-                    return _GraphicalFrequency.SamplePairedData(0.5) as PairedData;
+                    return _GraphicalFrequency.SamplePairedData(fakeIterationNumberNotUsedInThisPartOfTheComputeBecauseItIsDeterministic, deterministic);
                 }
                 else
                 {

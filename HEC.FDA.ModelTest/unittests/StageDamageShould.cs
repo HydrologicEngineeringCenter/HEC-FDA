@@ -229,7 +229,7 @@ namespace HEC.FDA.ModelTest.unittests
         private static List<IHydraulicProfile> filteredHydraulicProfiles = new List<IHydraulicProfile>() { filteredHydraulicProfile2, filteredHydraulicProfile5, filteredHydraulicProfile10, filteredHydraulicProfile25, filteredHydraulicProfile50, filteredHydraulicProfile100, filteredHydraulicProfile200, filteredHydraulicProfile500 };
         private static HydraulicDataset filteredHydraulicDataset = new HydraulicDataset(filteredHydraulicProfiles, hydraulicDataSource);
 
-        private static GraphicalUncertainPairedData stageFrequency = new GraphicalUncertainPairedData(new double[] { .5, .2, .1, .04, .02, .01, .005, .002 },
+        private static GraphicalUncertainPairedData stageFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(new double[] { .5, .2, .1, .04, .02, .01, .005, .002 },
         new double[] { 0, 1, 2, 3, 4, 5, 6, 7 }, 50, new CurveMetaData("Probability", "Stage", "Graphical Stage Frequency"), true);
         #endregion
 

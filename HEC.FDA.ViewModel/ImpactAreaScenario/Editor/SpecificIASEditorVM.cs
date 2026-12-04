@@ -611,11 +611,12 @@ namespace HEC.FDA.ViewModel.ImpactAreaScenario.Editor
             }
 
             // Handle graphical frequency elements. Graphical Frequencies sample always comes out in non-exceedence, so we have to convert here. 
-            elem.GraphicalUncertainPairedData.CurveMetaData.YLabel = elem.GraphicalUsesFlow
+            UncertainPairedData frequency = elem.GraphicalFrequency;
+            frequency.CurveMetaData.YLabel = elem.GraphicalUsesFlow
                 ? StringConstants.DISCHARGE
                 : StringConstants.STAGE;
 
-            PairedData nonExceedencePd = elem.GraphicalUncertainPairedData.SamplePairedData(-1, true);
+            PairedData nonExceedencePd = frequency.SamplePairedData(-1, true);
             PairedData exceedencePd = new([.. nonExceedencePd.Xvals.Select(x => 1 - x)], nonExceedencePd.Yvals, nonExceedencePd.MetaData);
             exceedencePd.SortToIncreasingXVals();
             return exceedencePd;

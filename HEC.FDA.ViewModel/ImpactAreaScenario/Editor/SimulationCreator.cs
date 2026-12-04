@@ -154,12 +154,12 @@ namespace HEC.FDA.ViewModel.ImpactAreaScenario.Editor
             {
                 if (_FreqElem.GraphicalUsesFlow == true)
                 {
-                    _SimulationBuilder.WithFlowFrequency(_FreqElem.GraphicalUncertainPairedData);
+                    _SimulationBuilder.WithFlowFrequency(_FreqElem.GraphicalFrequency);
                     _SimulationBuilder.WithFlowStage(_RatElem.CurveComponentVM.SelectedItemToPairedData());
                 }
                 else
                 {
-                    _SimulationBuilder.WithFrequencyStage(_FreqElem.GraphicalUncertainPairedData);
+                    _SimulationBuilder.WithFrequencyStage(_FreqElem.GraphicalFrequency);
                 }
             }
             if (_UseInOut)

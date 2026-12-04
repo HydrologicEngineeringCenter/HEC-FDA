@@ -185,7 +185,7 @@ public static class OverlappingRangeHelper
             }
             else
             {
-                data = freqElem.GraphicalUncertainPairedData;
+                data = freqElem.GraphicalFrequency;
             }
         }
         else

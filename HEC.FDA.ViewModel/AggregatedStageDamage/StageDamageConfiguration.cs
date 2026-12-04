@@ -230,20 +230,20 @@ namespace HEC.FDA.ViewModel.AggregatedStageDamage
                 {
                     regulatedUnregulatedFunction = impactAreaRow.RegulatedUnregulatedFunction.Element.CurveComponentVM.SelectedItemToPairedData();
                 }
-                GraphicalUncertainPairedData graphicaluncertPairedData = freqElement.GraphicalUncertainPairedData;
+                GraphicalUncertainPairedData graphicalFrequency = freqElement.GraphicalFrequency;
 
                 if (isGraphical)
                 {
                     if (isFlow)
                     {
                         UncertainPairedData stageDischargePairedData = impactAreaRow.StageDischargeFunction.Element.CurveComponentVM.SelectedItemToPairedData();
-                        stageDamages.Add(new ImpactAreaStageDamage(impactAreaId, inv, SelectedHydraulics.DataSet, hydroParentDirectory, graphicalFrequency: graphicaluncertPairedData,
+                        stageDamages.Add(new ImpactAreaStageDamage(impactAreaId, inv, SelectedHydraulics.DataSet, hydroParentDirectory, graphicalFrequency: graphicalFrequency,
                             dischargeStage: stageDischargePairedData, unregulatedRegulated: regulatedUnregulatedFunction, analysisYear: _AnalysisYear));
 
                     }
                     else
                     {
-                        stageDamages.Add(new ImpactAreaStageDamage(impactAreaId, inv, SelectedHydraulics.DataSet, hydroParentDirectory, graphicalFrequency: graphicaluncertPairedData,
+                        stageDamages.Add(new ImpactAreaStageDamage(impactAreaId, inv, SelectedHydraulics.DataSet, hydroParentDirectory, graphicalFrequency: graphicalFrequency,
                             unregulatedRegulated: regulatedUnregulatedFunction, analysisYear: _AnalysisYear));
                     }
                 }

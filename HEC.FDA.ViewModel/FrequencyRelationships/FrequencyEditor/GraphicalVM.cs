@@ -120,7 +120,7 @@ public partial class GraphicalVM : ObservableObject
             OutputDataProvider.Data.Clear();
         }
 
-        GraphicalUncertainPairedData graphical = CreateGraphicalUncertainPairedData();
+        UncertainPairedData graphical = CreateFrequencyUncertainPairedData();
         upperNonExceedence = graphical.SamplePairedData(0.975);
         lowerNonExceedence = graphical.SamplePairedData(.025);
         centralTendency = graphical.SamplePairedData(int.MinValue, true);
@@ -253,10 +253,10 @@ public partial class GraphicalVM : ObservableObject
         lineSeries.DataFieldY = nameof(NormalDataPoint.Value);
         CalcdPlotModel.Series.Add(lineSeries);
     }
-    public GraphicalUncertainPairedData CreateGraphicalUncertainPairedData()
+    public GraphicalUncertainPairedData CreateFrequencyUncertainPairedData()
     {
         CurveMetaData data = new(XLabel, YLabel, Name);
-        return new GraphicalUncertainPairedData(InputDataProvider.Xs, InputDataProvider.Ys, EquivalentRecordLength, data, !UseFlow);
+        return FrequencyUncertainPairedDataFactory.CreateFromLessSimple(InputDataProvider.Xs, InputDataProvider.Ys, EquivalentRecordLength, data, !UseFlow);
     }
 
     #region Saving and Loading

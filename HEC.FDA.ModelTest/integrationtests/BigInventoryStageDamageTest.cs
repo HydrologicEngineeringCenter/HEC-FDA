@@ -223,7 +223,7 @@ public class BigInventoryStageDamageTest
     private static List<IHydraulicProfile> hydraulicProfiles = new List<IHydraulicProfile>() { hydraulicProfile2, hydraulicProfile5, hydraulicProfile10, hydraulicProfile25, hydraulicProfile50, hydraulicProfile100, hydraulicProfile200, hydraulicProfile500 };
     private static HydraulicDataset hydraulicDataset = new HydraulicDataset(hydraulicProfiles, hydraulicDataSource);
 
-    private static GraphicalUncertainPairedData stageFrequency = new GraphicalUncertainPairedData(new double[] { .5, .2, .1, .04, .02, .01, .005, .002 },
+    private static GraphicalUncertainPairedData stageFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(new double[] { .5, .2, .1, .04, .02, .01, .005, .002 },
 new double[] { 0, 1, 2, 3, 4, 5, 6, 7 }, 50, new CurveMetaData("Probability", "Stage", "Graphical Stage Frequency"), true);
 
     private static string filePath = @"C:\Temp\HEC-FDA\times.csv";

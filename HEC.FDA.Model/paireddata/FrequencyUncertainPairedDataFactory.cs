@@ -15,7 +15,7 @@ namespace HEC.FDA.Model.paireddata
         /// Calculates ordinate uncertainty from equivalent record length, including required points and tails.
         /// Input probabilities must be decreasing exceedance probabilities; flow values are unlogged.
         /// </summary>
-        public static UncertainPairedData CreateFromLessSimple(
+        public static GraphicalUncertainPairedData CreateFromLessSimple(
             double[] exceedanceProbabilities,
             double[] stageOrFlowValues,
             int equivalentRecordLength,
@@ -28,8 +28,8 @@ namespace HEC.FDA.Model.paireddata
 
             // Complementing decreasing exceedance probabilities preserves the ordinate order.
             double[] nonExceedanceProbabilities = probabilities.Select(probability => 1 - probability).ToArray();
-            return new UncertainPairedData(nonExceedanceProbabilities, distributions, curveMetaData,
-                UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
+            return new GraphicalUncertainPairedData(nonExceedanceProbabilities, distributions, curveMetaData,
+                usingStagesNotFlows);
         }
 
         /// <summary>
@@ -37,7 +37,7 @@ namespace HEC.FDA.Model.paireddata
         /// Input probabilities must be decreasing exceedance probabilities.
         /// Distributions describe stage or unlogged flow values and are retained by reference.
         /// </summary>
-        public static UncertainPairedData CreateFromManualUncertainty(
+        public static GraphicalUncertainPairedData CreateFromManualUncertainty(
             double[] exceedanceProbabilities,
             ContinuousDistribution[] distributions,
             CurveMetaData curveMetaData,
@@ -49,8 +49,8 @@ namespace HEC.FDA.Model.paireddata
 
             // Keep each distribution paired with its probability when changing probability convention.
             double[] nonExceedanceProbabilities = probabilities.Select(probability => 1 - probability).ToArray();
-            return new UncertainPairedData(nonExceedanceProbabilities, extendedDistributions, curveMetaData,
-                UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity);
+            return new GraphicalUncertainPairedData(nonExceedanceProbabilities, extendedDistributions, curveMetaData,
+                usingStagesNotFlows);
         }
     }
 }

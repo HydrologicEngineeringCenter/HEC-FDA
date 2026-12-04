@@ -74,14 +74,14 @@ namespace HEC.FDA.ModelTest.integrationtests
         //set up graphical flow-frequency relationship - uses LP3POR for ERL
         private static double[] _GraphicalXValues = new double[] { 0.99, 0.5, 0.2, 0.1, 0.04, 0.02, 0.01, 0.004, 0.002, 0.0001 };
         private static double[] _GraphicalYValues = new double[] { 1166, 5320, 8175, 9995, 12175, 13706, 15157, 16962, 18278, 23359 };
-        private static GraphicalUncertainPairedData graphicalFlowFrequency = new GraphicalUncertainPairedData(_GraphicalXValues, _GraphicalYValues, LP3POR, graphicalFlowMetaData, false);
+        private static GraphicalUncertainPairedData graphicalFlowFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(_GraphicalXValues, _GraphicalYValues, LP3POR, graphicalFlowMetaData, false);
 
         //set up graphical stage-frequency relationship - uses LP3POR for ERL 
         private static double[] _GraphicalStageFreqXValues = new double[] { .999, .5, .2, .1, .04, .02, .01, .004, .002 };
         private static double[] _GraphicalStageFreqYValues = new double[] { 929.21, 934.5, 936.5, 937.6, 938.6, 939.7, 940.7, 941.6, 942.1 };
 
-        private static GraphicalUncertainPairedData graphicalStageFrequency = new GraphicalUncertainPairedData(_GraphicalStageFreqXValues, _GraphicalStageFreqYValues, LP3POR, graphicalStageMetaData, true);
-        private static GraphicalUncertainPairedData graphicalStageAsFlowsFrequency = new GraphicalUncertainPairedData(_GraphicalStageFreqXValues, _GraphicalStageFreqYValues, LP3POR, graphicalStageMetaData, false);
+        private static GraphicalUncertainPairedData graphicalStageFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(_GraphicalStageFreqXValues, _GraphicalStageFreqYValues, LP3POR, graphicalStageMetaData, true);
+        private static GraphicalUncertainPairedData graphicalStageAsFlowsFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(_GraphicalStageFreqXValues, _GraphicalStageFreqYValues, LP3POR, graphicalStageMetaData, false);
 
 
 

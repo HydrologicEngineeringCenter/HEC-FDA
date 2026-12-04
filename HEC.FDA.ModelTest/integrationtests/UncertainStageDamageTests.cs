@@ -43,7 +43,7 @@ namespace HEC.FDA.ModelTest.integrationtests
         private static double[] stages = new double[] { 468, 469, 470, 471, 473, 475, 477, 479 };
         private static int equivalentRecordLength = 50;
         private static CurveMetaData stageFreqMetaData = new CurveMetaData("probability", "stages", "graphical stage frequency");
-        private static GraphicalUncertainPairedData frequencyStage = new GraphicalUncertainPairedData(probabilities, stages, equivalentRecordLength, stageFreqMetaData, true);
+        private static GraphicalUncertainPairedData frequencyStage = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(probabilities, stages, equivalentRecordLength, stageFreqMetaData, true);
 
         //Hydraulics for a given impact area 
         private static HydraulicDataset ComputeHydraulicDataset()

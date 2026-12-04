@@ -22,8 +22,10 @@ namespace HEC.FDA.ModelTest.unittests
             var data = ReadCase(caseName);
             CurveMetaData metadata = new("Non-exceedance probability", data.UsingStagesNotFlows ? "Stage" : "Flow", caseName);
 
-            UncertainPairedData curve = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(
+            GraphicalUncertainPairedData graphicalCurve = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(
                 data.InputExceedanceProbabilities, data.InputValues, data.EquivalentRecordLength, metadata, data.UsingStagesNotFlows);
+            Assert.Equal(data.UsingStagesNotFlows, graphicalCurve.UsingStagesNotFlows);
+            UncertainPairedData curve = graphicalCurve;
 
             Assert.Same(metadata, curve.CurveMetaData);
             Assert.Equal(UncertainPairedDataSamplingMode.SplitTopAndBottomMonotonicity, curve.SamplingMode);
@@ -102,7 +104,7 @@ namespace HEC.FDA.ModelTest.unittests
             CurveMetaData metadata = new(caseName);
             UncertainPairedData curve = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(
                 data.InputExceedanceProbabilities, data.InputValues, data.EquivalentRecordLength, metadata, data.UsingStagesNotFlows);
-            GraphicalUncertainPairedData graphical = new(data.InputExceedanceProbabilities, data.InputValues,
+            HEC.FDA.ModelTest.Helpers.LegacyGraphicalUncertainPairedData graphical = new(data.InputExceedanceProbabilities, data.InputValues,
                 data.EquivalentRecordLength, metadata, data.UsingStagesNotFlows);
             curve.GenerateRandomNumbers(1234, 32);
             graphical.GenerateRandomNumbers(1234, 32);
@@ -130,8 +132,10 @@ namespace HEC.FDA.ModelTest.unittests
             };
             CurveMetaData metadata = new("Non-exceedance probability", usingStagesNotFlows ? "Stage" : "Flow", "Manual curve");
 
-            UncertainPairedData curve = FrequencyUncertainPairedDataFactory.CreateFromManualUncertainty(
+            GraphicalUncertainPairedData graphicalCurve = FrequencyUncertainPairedDataFactory.CreateFromManualUncertainty(
                 probabilities, distributions, metadata, usingStagesNotFlows);
+            Assert.Equal(usingStagesNotFlows, graphicalCurve.UsingStagesNotFlows);
+            UncertainPairedData curve = graphicalCurve;
 
             Assert.Same(metadata, curve.CurveMetaData);
             Assert.False(curve.IsNull);

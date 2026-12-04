@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GraphicalUncertainPairedData = HEC.FDA.ModelTest.Helpers.LegacyGraphicalUncertainPairedData;
+using System.Collections.Generic;
 using Xunit;
 using System.Xml.Linq;
 using HEC.FDA.Model.paireddata;

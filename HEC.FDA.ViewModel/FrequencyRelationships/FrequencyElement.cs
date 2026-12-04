@@ -33,7 +33,7 @@ public class FrequencyElement : ChildElement
         }
     }
     public UncertainPairedData LPIIIasUPD { get => LPIII.BootstrapToUncertainPairedData(new RandomProvider(1234), LogPearson3._RequiredExceedanceProbabilitiesForBootstrapping); }
-    public GraphicalUncertainPairedData GraphicalUncertainPairedData
+    public GraphicalUncertainPairedData GraphicalFrequency
     {
         get
         {
@@ -43,7 +43,7 @@ public class FrequencyElement : ChildElement
             }
             else
             {
-                return _frequencyEditorVM.MyGraphicalVM.CreateGraphicalUncertainPairedData();
+                return _frequencyEditorVM.MyGraphicalVM.CreateFrequencyUncertainPairedData();
             }
         }
     }

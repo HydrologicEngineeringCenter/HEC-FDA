@@ -1,3 +1,4 @@
+using GraphicalUncertainPairedData = HEC.FDA.ModelTest.Helpers.LegacyGraphicalUncertainPairedData;
 using HEC.FDA.Model.paireddata;
 using HEC.FDA.Model.utilities;
 using Statistics.Distributions;

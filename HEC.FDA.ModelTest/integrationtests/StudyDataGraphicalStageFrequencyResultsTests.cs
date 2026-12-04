@@ -90,7 +90,7 @@ namespace HEC.FDA.ModelTest.integrationtests
         [InlineData(1234, 5.88)]
         public void ComputeMeanEADWithIterations_Test(int seed, double expected)
         {
-            GraphicalUncertainPairedData stageFrequency = new GraphicalUncertainPairedData(exceedanceProbabilities, stageFrequencyStages, equivalentRecordLength, curveMetaData, usingStagesNotFlows: true);
+            GraphicalUncertainPairedData stageFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(exceedanceProbabilities, stageFrequencyStages, equivalentRecordLength, curveMetaData, usingStagesNotFlows: true);
             UncertainPairedData stageDamage = new UncertainPairedData(stageDamageStages, stageDamageDamageDistributions, curveMetaData);
             List<UncertainPairedData> stageDamageList = new List<UncertainPairedData>();
             stageDamageList.Add(stageDamage);

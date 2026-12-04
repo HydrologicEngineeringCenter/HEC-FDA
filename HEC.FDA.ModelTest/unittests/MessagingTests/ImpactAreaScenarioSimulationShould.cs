@@ -64,7 +64,7 @@ namespace HEC.FDA.ModelTest.unittests.MessagingTests
 
         private static GraphicalUncertainPairedData CreateDischargeFrequency()
         {
-            return new GraphicalUncertainPairedData(exceedanceProbabilities, dischargeFrequencyDischarges, equivalentRecordLength, curveMetaData, usingStagesNotFlows: false);
+            return FrequencyUncertainPairedDataFactory.CreateFromLessSimple(exceedanceProbabilities, dischargeFrequencyDischarges, equivalentRecordLength, curveMetaData, usingStagesNotFlows: false);
         }
 
         private static UncertainPairedData CreateStageDischarge()

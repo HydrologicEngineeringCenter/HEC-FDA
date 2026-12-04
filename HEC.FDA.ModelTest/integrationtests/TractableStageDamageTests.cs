@@ -25,10 +25,10 @@ namespace HEC.FDA.ModelTest.integrationtests
         private static readonly double[] graphicalStages = new double[] {12, 13, 14, 15, 16, 17, 18, 19 };
 
         private static readonly int equivalentRecordLength = 50;
-        private static readonly GraphicalUncertainPairedData stageFrequency = new(probabilities, graphicalStages, equivalentRecordLength, new CurveMetaData("probability", "stages", "graphical stage frequency"), true);
+        private static readonly GraphicalUncertainPairedData stageFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(probabilities, graphicalStages, equivalentRecordLength, new CurveMetaData("probability", "stages", "graphical stage frequency"), true);
 
         private static readonly double[] inflows = new double[] { 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900 };
-        private static readonly GraphicalUncertainPairedData flowFrequency = new(probabilities, inflows, equivalentRecordLength, new CurveMetaData("probability", "discharge", "graphical flow frequency"), false);
+        private static readonly GraphicalUncertainPairedData flowFrequency = FrequencyUncertainPairedDataFactory.CreateFromLessSimple(probabilities, inflows, equivalentRecordLength, new CurveMetaData("probability", "discharge", "graphical flow frequency"), false);
 
         private static readonly IDistribution[] outflows = new IDistribution[]
         {
